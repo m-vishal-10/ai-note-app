@@ -29,7 +29,7 @@ export const handleError = (error: unknown) => {
     return { errorMessage: error.message };
   } else if (typeof error === 'object' && error !== null) {
     // Handle Supabase error objects
-    const supabaseError = error as any;
+    const supabaseError = error as { message?: string; error_description?: string };
     if (supabaseError.message) {
       return { errorMessage: supabaseError.message };
     }

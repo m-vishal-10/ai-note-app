@@ -59,7 +59,7 @@ function HomeToast() {
 
       removeUrlParam();
     }
-  }, [toastType, toast]);
+  }, [toastType]);
 
   return null;
 }

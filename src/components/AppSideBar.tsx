@@ -9,11 +9,15 @@ import type { Note as UINote } from "@/types/ui";
 import Link from "next/link";
 import SidebarGroupContent from "./SidebarGroupContent";
 import ServerAuthWrapper from "./ServerAuthWrapper";
+import SidebarNav from "./SidebarNav";
 
 async function AppSidebar() {
   return (
     <Sidebar>
       <SidebarContent className="custom-scrollbar">
+        <SidebarGroup>
+          <SidebarNav />
+        </SidebarGroup>
         <SidebarGroup>
           <ServerAuthWrapper>
             {async (user) => {

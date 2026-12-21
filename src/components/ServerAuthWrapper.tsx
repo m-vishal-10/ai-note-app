@@ -1,8 +1,9 @@
 import { getUser } from "@/auth/server";
+import type { User } from "@supabase/supabase-js";
 import { ReactNode } from "react";
 
 interface ServerAuthWrapperProps {
-  children: (user: any) => ReactNode;
+  children: (user: User | null) => ReactNode;
   fallback?: ReactNode;
 }
 
@@ -10,7 +11,7 @@ export default async function ServerAuthWrapper({
   children, 
   fallback = null 
 }: ServerAuthWrapperProps) {
-  let user = null;
+  let user: User | null = null;
   
   try {
     user = await getUser();

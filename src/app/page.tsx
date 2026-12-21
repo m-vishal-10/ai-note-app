@@ -2,6 +2,7 @@ import { createClient, getUser } from "@/auth/server";
 import AskAIButton from "@/components/AskAIButton";
 import HomeToast from "@/components/HomeToast";
 import NewNoteButton from "@/components/NewNoteButton";
+import NoteAITools from "@/components/NoteAITools";
 import NoteTextInput from "@/components/NoteTextInput";
 import { redirect } from "next/navigation";
 
@@ -68,6 +69,7 @@ export default async function HomePage({ searchParams }: Props) {
   return (
     <div className="flex h-full flex-col items-center gap-4">
       <div className="flex w-full max-w-4xl justify-end gap-2">
+        <NoteAITools noteId={noteId} loggedIn={!!user && !!noteId} />
         <AskAIButton user={user} />
         <NewNoteButton user={user} />
       </div>

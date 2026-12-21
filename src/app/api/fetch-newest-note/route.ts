@@ -1,26 +1,17 @@
-import { createClient } from "@/auth/server";
-import { NextRequest, NextResponse } from "next/server";
+import { NextResponse } from "next/server";
+import { errorResponse, requireUser } from "@/lib/api";
 
 export const dynamic = "force-dynamic";
 
-export async function GET(request: NextRequest) {
-  const { searchParams } = new URL(request.url);
-  const userId = searchParams.get("userId") || "";
-
-  const supabase = await createClient();
-  const { data: newestNote, error } = await supabase
-    .from('notes')
-    .select('id')
-    .eq('author_id', userId)
-    .order('created_at', { ascending: false })
-    .limit(1)
-    .single();
-
-  if (error && error.code !== 'PGRST116') { // PGRST116 is "no rows returned"
-    console.error("Error fetching newest note:", error);
+// Uses the authenticated user (previously trusted a `userId` query parameter).
+export async function GET() {
+  try {
+    const { supabase, user } = await requireUser();
+    const { data } = await supabase
+      .from("notes").select("id").eq("author_id", user.id)
+      .order("created_at", { ascending: false }).limit(1).maybeSingle();
+    return NextResponse.json({ newestNoteId: data?.id ?? null });
+  } catch (e) {
+    return errorResponse(e);
   }
-
-  return NextResponse.json({
-    newestNoteId: newestNote?.id || null,
-  });
 }
