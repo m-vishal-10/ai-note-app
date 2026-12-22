@@ -22,7 +22,7 @@ export function errorResponse(e: unknown) {
     return NextResponse.json({ error: "The AI provider is busy or over quota. Please try again shortly." }, { status: 503 });
   }
   if (status === 401) {
-    return NextResponse.json({ error: "AI provider is not configured correctly (check OPENAI_API_KEY)." }, { status: 502 });
+    return NextResponse.json({ error: "The AI provider rejected the request (check the LLM configuration)." }, { status: 502 });
   }
   console.error("API error:", e);
   return NextResponse.json({ error: "Something went wrong. Please try again." }, { status: 500 });

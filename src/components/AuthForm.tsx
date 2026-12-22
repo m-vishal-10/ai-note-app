@@ -31,7 +31,13 @@ function AuthForm({ type }: Props) {
       if (isLoginForm) {
         errorMessage = (await loginAction(email, password)).errorMessage;
       } else {
-        errorMessage = (await signUpAction(email, password)).errorMessage;
+        const result = await signUpAction(email, password);
+        errorMessage = result.errorMessage;
+        if (!errorMessage && "needsConfirmation" in result && result.needsConfirmation) {
+          toast.success("Check your email to confirm your account, then log in.");
+          router.replace("/login");
+          return;
+        }
       }
 
       if (!errorMessage) {

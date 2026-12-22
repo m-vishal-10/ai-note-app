@@ -5,8 +5,8 @@
 **Ingestion** (document upload or note save)
 1. *Extract* — PDF (per page, via `unpdf`), DOCX (`mammoth`), TXT. Files are validated by extension, MIME and magic bytes.
 2. *Chunk* — recursive splitter, ~1000 characters with 150 overlap, preferring paragraph → line → sentence → word boundaries. PDF chunks keep their page number.
-3. *Embed* — each chunk is sent to OpenAI `text-embedding-3-small` (batches of 64) → a 1536-dimension vector.
-4. *Store* — rows in `chunks` (`content`, `metadata`, `embedding vector(1536)`), owned by the user, linked to the note/document with `ON DELETE CASCADE`.
+3. *Embed* — each chunk is sent to the `embed` Supabase Edge Function, which runs the open-source `gte-small` model (batches of 16) → a normalised 384-dimension vector.
+4. *Store* — rows in `chunks` (`content`, `metadata`, `embedding vector(384)`), owned by the user, linked to the note/document with `ON DELETE CASCADE`.
 
 **Query**
 1. Embed the user's question with the same model.
@@ -18,7 +18,7 @@
 `src/lib/rag/embeddings.ts` → `openai.embeddings.create({ model, input: [...] })`. Notes are re-embedded when their text changes (content hash stored in chunk metadata skips unchanged notes; old chunks are replaced only after the new embeddings succeed). Existing notes created before this feature are indexed lazily the first time you search/chat (`ensureNotesIndexed`).
 
 ## 3. How vector search works
-Embeddings are points in 1536-d space; semantically similar text is close together. pgvector's `<=>` operator is cosine distance; `similarity = 1 − distance`. An **HNSW** index (`vector_cosine_ops`) makes nearest-neighbour search fast. The function filters by `auth.uid()` and RLS also applies, so users can only ever match their own chunks.
+Embeddings are points in 384-d space; semantically similar text is close together. pgvector's `<=>` operator is cosine distance; `similarity = 1 − distance`. An **HNSW** index (`vector_cosine_ops`) makes nearest-neighbour search fast. The function filters by `auth.uid()` and RLS also applies, so users can only ever match their own chunks.
 
 ## 4. How the chatbot uses retrieved context
 `POST /api/chat` (NDJSON stream): authenticate → rate-limit/token-budget → load session + last 10 messages → (RAG modes) retrieve → stream tokens → persist assistant message **with its sources**. Modes: *General* (no retrieval), *Notes* (`source_type = note`), *Documents* (`source_type = document`, optionally one file). Short follow-ups are expanded with the previous question before embedding.

@@ -46,7 +46,7 @@ export async function indexNote(
     size: config.chunkSize, overlap: config.chunkOverlap,
   });
   // Embed first; only swap chunks once embedding succeeded.
-  const { vectors, tokens } = await embedTexts(pieces);
+  const { vectors, tokens } = await embedTexts(supabase, pieces);
   const title = noteTitle(trimmed);
 
   await supabase.from("chunks").delete().eq("note_id", noteId);
@@ -88,7 +88,7 @@ export async function indexDocument(
       `Document is too large to index (${chunks.length} chunks, limit ${config.maxChunksPerDocument}).`,
     ), { userFacing: true });
   }
-  const { vectors, tokens } = await embedTexts(chunks.map((c) => c.content));
+  const { vectors, tokens } = await embedTexts(supabase, chunks.map((c) => c.content));
   await supabase.from("chunks").delete().eq("document_id", documentId);
   await insertChunks(supabase, chunks.map((c, i) => ({
     user_id: userId, source_type: "document", document_id: documentId, chunk_index: i,
@@ -111,7 +111,7 @@ export async function retrieve(
   query: string,
   opts: RetrieveOpts,
 ): Promise<{ sources: Source[]; tokens: number }> {
-  const { vector, tokens } = await embedQuery(query);
+  const { vector, tokens } = await embedQuery(supabase, query);
   const { data, error } = await supabase.rpc("match_chunks", {
     query_embedding: toPgVector(vector),
     match_count: opts.topK ?? config.topK,

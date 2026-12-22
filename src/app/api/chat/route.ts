@@ -1,6 +1,6 @@
 import { z } from "zod";
 import type { ChatCompletionMessageParam } from "openai/resources/index.mjs";
-import openai from "@/openai";
+import { chatStream } from "@/lib/llm";
 import { ApiError, errorResponse, requireUser } from "@/lib/api";
 import { config } from "@/lib/config";
 import { enforceRateLimit, enforceTokenBudget, recordTokens } from "@/lib/limits";
@@ -80,21 +80,16 @@ export async function POST(request: Request) {
             send({ type: "delta", text: answer });
           } else {
             const system = mode === "general" ? GENERAL_SYSTEM : buildRagSystem(mode, sources);
-            const completion = await openai.chat.completions.create(
+            const completion = await chatStream(
               {
-                model: config.chatModel,
-                stream: true,
-                stream_options: { include_usage: true },
-                max_tokens: config.maxOutputTokens,
                 temperature: mode === "general" ? 0.7 : 0.1,
                 messages: [{ role: "system", content: system }, ...history, { role: "user", content: message }],
               },
-              { signal: request.signal },
+              request.signal,
             );
             for await (const part of completion) {
-              const t = part.choices[0]?.delta?.content;
-              if (t) { answer += t; send({ type: "delta", text: t }); }
-              if (part.usage) usedTokens += part.usage.total_tokens;
+              if (part.text) { answer += part.text; send({ type: "delta", text: part.text }); }
+              if (part.tokens) usedTokens += part.tokens;
             }
           }
           const { data: saved } = await supabase.from("chat_messages")

@@ -1,11 +1,13 @@
 import { NextResponse } from "next/server";
 import { ApiError, errorResponse, requireUser } from "@/lib/api";
-import { enforceTokenBudget, recordTokens } from "@/lib/limits";
+import { config } from "@/lib/config";
+import { enforceRateLimit, enforceTokenBudget, recordTokens } from "@/lib/limits";
 import { detectKind, DocumentError, extractText } from "@/lib/rag/extract";
 import { indexDocument } from "@/lib/rag/service";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
+const STALE_PROCESSING_MS = 5 * 60_000;
 
 /** Step 2 of upload: download from private storage → extract → chunk → embed → store.
  *  Runs inline (≤10 MB / ≤400 chunks fits comfortably in one serverless invocation). */
@@ -20,7 +22,11 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
 
     const { data: doc } = await supabase.from("documents").select("*").eq("id", docId).maybeSingle();
     if (!doc) throw new ApiError(404, "Document not found.");
-    if (doc.status === "processing") throw new ApiError(409, "Document is already being processed.");
+    // A run killed by the function timeout leaves status "processing" forever; allow a retry
+    // once it is clearly stale (well past maxDuration).
+    const stale = Date.now() - new Date(doc.updated_at).getTime() > STALE_PROCESSING_MS;
+    if (doc.status === "processing" && !stale) throw new ApiError(409, "Document is already being processed.");
+    await enforceRateLimit(supabase, "process", config.aiPerMinute, 60);
     await enforceTokenBudget(supabase);
 
     await supabase.from("documents").update({ status: "processing", error: null }).eq("id", docId);

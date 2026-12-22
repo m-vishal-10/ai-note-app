@@ -1,5 +1,6 @@
 "use server"
 
+import { headers } from "next/headers";
 import { createClient } from "@/auth/server";
 import { handleError } from "@/lib/utils";
 
@@ -20,9 +21,12 @@ export const signUpAction = async (email: string, password: string) => {
     try {
       const supabase = await createClient();
       
+      // The confirmation email links back to this deployment's /auth/callback.
+      const origin = (await headers()).get("origin");
       const { data, error } = await supabase.auth.signUp({
         email,
-        password
+        password,
+        options: origin ? { emailRedirectTo: `${origin}/auth/callback` } : undefined,
       });
       
       if (error) {
@@ -33,23 +37,9 @@ export const signUpAction = async (email: string, password: string) => {
         throw new Error("User ID not found");
       }
 
-      // Create user profile in custom users table if it exists
-      // This will fail silently if the table doesn't exist or has permission issues
-      try {
-        await supabase
-          .from('users')
-          .upsert({
-            id: data.user.id,
-            email: data.user.email || email,
-          }, {
-            onConflict: 'id'
-          });
-      } catch (dbError) {
-        // Log but don't fail the signup if user table insert fails
-        console.warn('Failed to create user profile record:', dbError);
-      }
-
-      return { errorMessage: null };
+      // The public.users profile row is created by the on_auth_user_created trigger.
+      // No session yet means the project requires email confirmation first.
+      return { errorMessage: null, needsConfirmation: !data.session };
     } catch (error) {
       return handleError(error);
     }

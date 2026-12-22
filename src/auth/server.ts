@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
+import { unstable_rethrow } from "next/navigation";
 
 export async function createClient() {
   const cookieStore = await cookies();
@@ -45,6 +46,8 @@ export async function getUser() {
 
     return user;
   } catch (error) {
+    // Let Next.js control-flow signals (e.g. dynamic rendering via cookies()) propagate.
+    unstable_rethrow(error);
     // Only log unexpected errors
     const errorMessage = error instanceof Error ? error.message : String(error);
     if (!errorMessage.includes('Auth session missing') && !errorMessage.includes('Invalid JWT')) {

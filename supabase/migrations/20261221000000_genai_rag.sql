@@ -65,7 +65,7 @@ create table if not exists public.chunks (
   chunk_index  integer not null,
   content      text not null,
   metadata     jsonb not null default '{}'::jsonb,
-  embedding    extensions.vector(1536) not null,
+  embedding    extensions.vector(384) not null,
   created_at   timestamptz not null default now(),
   check (
     (source_type = 'note'     and note_id is not null     and document_id is null) or
@@ -166,7 +166,7 @@ create policy "usage_insert_own" on public.usage_events for insert with check (u
 -- defence in depth. similarity = 1 - cosine distance.
 -- ---------------------------------------------------------------------------
 create or replace function public.match_chunks(
-  query_embedding extensions.vector(1536),
+  query_embedding extensions.vector(384),
   match_count     integer default 6,
   min_similarity  double precision default 0.25,
   source_types    text[] default array['note','document'],

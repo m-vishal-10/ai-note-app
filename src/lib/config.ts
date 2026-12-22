@@ -5,9 +5,14 @@ const int = (v: string | undefined, d: number) => {
 };
 
 export const config = {
-  chatModel: process.env.OPENAI_CHAT_MODEL || "gpt-4o-mini",
-  embeddingModel: process.env.OPENAI_EMBEDDING_MODEL || "text-embedding-3-small",
-  embeddingDimensions: 1536,
+  // Open-weights model served through Vercel AI Gateway (see src/lib/llm.ts).
+  chatModel: process.env.LLM_CHAT_MODEL || "openai/gpt-oss-120b",
+  // Model name on the keyless Pollinations fallback.
+  fallbackChatModel: process.env.LLM_FALLBACK_MODEL || "openai",
+  // Embeddings: Supabase's built-in open-source gte-small model, run by the
+  // `embed` Edge Function (supabase/functions/embed). 384 dimensions.
+  embeddingModel: "gte-small",
+  embeddingDimensions: 384,
 
   // Chunking
   chunkSize: 1000,
@@ -33,7 +38,8 @@ export const config = {
   uploadsPerHour: int(process.env.RATE_LIMIT_UPLOADS_PER_HOUR, 20),
   searchPerMinute: int(process.env.RATE_LIMIT_SEARCH_PER_MIN, 30),
   dailyTokenLimit: int(process.env.DAILY_TOKEN_LIMIT, 300_000),
-  maxOutputTokens: 1200,
+  // gpt-oss is a reasoning model: reasoning tokens count against this budget too.
+  maxOutputTokens: 2000,
 } as const;
 
 export const ALLOWED_UPLOAD_TYPES = {
