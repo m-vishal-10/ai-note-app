@@ -27,7 +27,15 @@ function publicKey(): string {
   }
 }
 
+// GET = health check: embeds a fixed phrase once per worker (no user input, cached).
+let health: Promise<{ ok: boolean; model: string; dimensions: number }> | null = null;
+
 Deno.serve(async (req) => {
+  if (req.method === "GET") {
+    health ??= session.run("health check", { mean_pool: true, normalize: true })
+      .then((v) => ({ ok: true, model: "gte-small", dimensions: (v as ArrayLike<number>).length }));
+    return json(await health);
+  }
   if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
 
   const token = req.headers.get("Authorization")?.replace(/^Bearer\s+/i, "");
