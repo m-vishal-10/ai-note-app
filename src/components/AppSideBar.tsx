@@ -14,8 +14,11 @@ import SidebarNav from "./SidebarNav";
 async function AppSidebar() {
   return (
     <Sidebar>
-      <SidebarContent className="custom-scrollbar">
+      <SidebarContent className="custom-scrollbar pt-2">
         <SidebarGroup>
+          <SidebarGroupLabel className="text-muted-foreground text-xs font-medium tracking-wider uppercase">
+            Workspace
+          </SidebarGroupLabel>
           <SidebarNav />
         </SidebarGroup>
         <SidebarGroup>
@@ -42,19 +45,29 @@ async function AppSidebar() {
 
               return (
                 <>
-                  <SidebarGroupLabel className="mb-2 mt-2 text-lg">
-                    {user ? (
-                      "Your Notes"
-                    ) : (
-                      <p>
-                        <Link href="/login" className="underline">
-                          Login
-                        </Link>{" "}
-                        to see your notes
+                  {user ? (
+                    <>
+                      <SidebarGroupLabel className="text-muted-foreground mb-1 text-xs font-medium tracking-wider uppercase">
+                        Your notes
+                      </SidebarGroupLabel>
+                      <SidebarGroupContent notes={notes} />
+                    </>
+                  ) : (
+                    <div className="bg-background/60 m-1 rounded-xl border p-4 text-sm shadow-sm">
+                      <p className="font-medium">Your notes live here</p>
+                      <p className="text-muted-foreground mt-1 text-xs leading-relaxed">
+                        Sign in to write notes, upload documents and chat with them using AI.
                       </p>
-                    )}
-                  </SidebarGroupLabel>
-                  {user && <SidebarGroupContent notes={notes} />}
+                      <div className="mt-3 flex gap-2">
+                        <Link href="/sign-up" className="bg-primary text-primary-foreground hover:bg-primary/90 rounded-md px-3 py-1.5 text-xs font-medium">
+                          Sign up
+                        </Link>
+                        <Link href="/login" className="hover:bg-accent rounded-md border px-3 py-1.5 text-xs font-medium">
+                          Log in
+                        </Link>
+                      </div>
+                    </div>
+                  )}
                 </>
               );
             }}

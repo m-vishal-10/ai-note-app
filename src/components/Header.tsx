@@ -1,59 +1,42 @@
-
 import Image from "next/image";
 import Link from "next/link";
 import { Button } from "./ui/button";
 import DarkModeToggle from "./DarkModeToggle";
-import LogOutButton from "./LogOutButton";
+import UserMenu from "./UserMenu";
 import { SidebarTrigger } from "./ui/sidebar";
-import { shadow } from "@/app/styles/utils";
 import ServerAuthWrapper from "./ServerAuthWrapper";
 
 async function Header() {
   return (
-    <header
-      className="bg-popover relative flex h-24 w-full items-center justify-between px-3 sm:px-8"
-      style={{
-        boxShadow: shadow,
-      }}
-    >
-      <SidebarTrigger className="absolute left-1 top-1" />
+    <header className="bg-background/75 supports-[backdrop-filter]:bg-background/60 sticky top-0 z-30 flex h-16 w-full items-center gap-3 border-b px-3 backdrop-blur-md sm:px-6">
+      <SidebarTrigger className="-ml-1" />
 
-      <Link className="flex items-end gap-2" href="/">
-        <Image
-          src="/new_logo.png"
-          height={60}
-          width={60}
-          alt="logo"
-          className="rounded-full"
-          priority
-        />
-
-        <h1 className="flex flex-col pb-1 text-2xl font-semibold leading-6">
-          AI <span>Notes</span>
-        </h1>
+      <Link href="/" className="flex items-center gap-2.5" aria-label="AI Notes home">
+        <Image src="/new_logo.png" height={34} width={34} alt="" className="rounded-xl shadow-sm" priority />
+        <span className="text-lg font-semibold tracking-tight">
+          AI <span className="text-gradient">Notes</span>
+        </span>
       </Link>
 
-      <ServerAuthWrapper>
-        {(user) => (
-          <div className="flex gap-4">
-            {user ? (
-              <LogOutButton />
+      <div className="ml-auto flex items-center gap-2">
+        <DarkModeToggle />
+        <ServerAuthWrapper>
+          {(user) =>
+            user ? (
+              <UserMenu email={user.email ?? "user"} />
             ) : (
-              <>
-                <Button asChild>
-                  <Link href="/sign-up" className="hidden sm:block">
-                    Sign Up
-                  </Link>
+              <div className="flex items-center gap-2">
+                <Button asChild variant="ghost" size="sm">
+                  <Link href="/login">Log in</Link>
                 </Button>
-                <Button asChild variant="outline">
-                  <Link href="/login">Login</Link>
+                <Button asChild size="sm" className="shadow-sm">
+                  <Link href="/sign-up">Sign up</Link>
                 </Button>
-              </>
-            )}
-            <DarkModeToggle />
-          </div>
-        )}
-      </ServerAuthWrapper>
+              </div>
+            )
+          }
+        </ServerAuthWrapper>
+      </div>
     </header>
   );
 }

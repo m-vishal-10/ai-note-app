@@ -28,15 +28,19 @@ export default async function DashboardPage() {
 
   return (
     <div className="mx-auto max-w-5xl space-y-6">
-      <div>
-        <h2 className="text-xl font-semibold">Dashboard</h2>
-        <p className="text-muted-foreground text-sm">Welcome back, {user.email}</p>
+      <div className="bg-card/70 relative overflow-hidden rounded-2xl border p-6 shadow-sm">
+        <div className="bg-brand-gradient absolute -top-16 -right-16 size-48 rounded-full opacity-20 blur-2xl" />
+        <p className="text-muted-foreground text-sm">Welcome back</p>
+        <h2 className="text-2xl font-semibold tracking-tight">{user.email?.split("@")[0]}</h2>
+        <p className="text-muted-foreground mt-1 text-sm">Here is what is in your workspace.</p>
       </div>
 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         {stats.map(({ label, value, href, icon: Icon }) => (
-          <Link key={label} href={href} className="hover:bg-muted/40 rounded-lg border p-4">
-            <Icon className="text-muted-foreground mb-2 size-5" />
+          <Link key={label} href={href} className="bg-card/70 hover:border-primary/40 rounded-2xl border p-4 shadow-sm transition-colors">
+            <span className="bg-primary/10 text-primary mb-3 inline-flex size-9 items-center justify-center rounded-xl">
+              <Icon className="size-5" />
+            </span>
             <p className="text-2xl font-semibold">{value}</p>
             <p className="text-muted-foreground text-xs">{label}</p>
           </Link>
@@ -44,7 +48,7 @@ export default async function DashboardPage() {
       </div>
 
       <div className="grid gap-4 md:grid-cols-2">
-        <section className="rounded-lg border p-4">
+        <section className="bg-card/70 rounded-2xl border p-5 shadow-sm">
           <h3 className="mb-3 text-sm font-semibold">Recent notes</h3>
           {recentNotes.data?.length ? (
             <ul className="space-y-1.5 text-sm">
@@ -54,7 +58,7 @@ export default async function DashboardPage() {
             </ul>
           ) : <p className="text-muted-foreground text-sm">No notes yet. <Link className="underline" href="/">Create one</Link>.</p>}
         </section>
-        <section className="rounded-lg border p-4">
+        <section className="bg-card/70 rounded-2xl border p-5 shadow-sm">
           <h3 className="mb-3 text-sm font-semibold">Recent documents</h3>
           {recentDocs.data?.length ? (
             <ul className="space-y-1.5 text-sm">
@@ -67,9 +71,9 @@ export default async function DashboardPage() {
       </div>
 
       <div className="flex flex-wrap gap-2">
-        <Link className="bg-primary text-primary-foreground rounded-md px-3 py-2 text-sm" href="/chat?mode=notes">Chat with notes</Link>
-        <Link className="bg-secondary rounded-md px-3 py-2 text-sm" href="/chat?mode=documents">Chat with documents</Link>
-        <Link className="bg-secondary rounded-md px-3 py-2 text-sm" href="/search">Semantic search</Link>
+        <Link className="bg-primary text-primary-foreground hover:bg-primary/90 rounded-md px-3 py-2 text-sm font-medium shadow-sm" href="/chat?mode=notes">Chat with notes</Link>
+        <Link className="bg-secondary hover:bg-secondary/80 rounded-md px-3 py-2 text-sm font-medium" href="/chat?mode=documents">Chat with documents</Link>
+        <Link className="bg-secondary hover:bg-secondary/80 rounded-md px-3 py-2 text-sm font-medium" href="/search">Semantic search</Link>
       </div>
     </div>
   );

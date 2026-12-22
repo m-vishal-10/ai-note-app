@@ -50,7 +50,7 @@ function AuthForm({ type }: Props) {
 
   return (
     <form action={handleSubmit}>
-      <CardContent className="grid w-full items-center gap-4">
+      <CardContent className="grid w-full items-center gap-4 pt-4">
         <div className="flex flex-col space-y-1.5">
           <Label htmlFor="email">Email</Label>
           <Input
@@ -76,25 +76,25 @@ function AuthForm({ type }: Props) {
           />
         </div>
       </CardContent>
-      <CardFooter className="mt-4 flex flex-col gap-6">
-        <Button className="w-full">
+      <CardFooter className="mt-2 flex flex-col gap-4">
+        <Button className="h-10 w-full shadow-sm">
           {isPending ? (
             <Loader2 className="animate-spin" />
           ) : isLoginForm ? (
-            "Login"
+            "Log in"
           ) : (
-            "Sign Up"
+            "Create account"
           )}
         </Button>
-        <p className="text-xs">
+        <p className="text-muted-foreground text-sm">
           {isLoginForm
             ? "Don't have an account yet?"
             : "Already have an account?"}{" "}
           <Link
             href={isLoginForm ? "/sign-up" : "/login"}
-            className={`text-blue-500 underline ${isPending ? "pointer-events-none opacity-50" : ""}`}
+            className={`text-primary font-medium hover:underline ${isPending ? "pointer-events-none opacity-50" : ""}`}
           >
-            {isLoginForm ? "Sign Up" : "Login"}
+            {isLoginForm ? "Sign up" : "Log in"}
           </Link>
         </p>
       </CardFooter>

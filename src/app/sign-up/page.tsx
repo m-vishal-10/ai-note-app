@@ -1,20 +1,12 @@
 import AuthForm from "@/components/AuthForm";
-import { Card, CardHeader, CardTitle } from "@/components/ui/card";
+import AuthShell from "@/components/AuthShell";
 
 export const dynamic = "force-dynamic";
 
-function SignUpPage() {
+export default function SignUpPage() {
   return (
-    <div className="mt-20 flex flex-1 flex-col items-center">
-      <Card className="w-full max-w-md">
-        <CardHeader className="mb-4">
-          <CardTitle className="text-center text-3xl">Sign Up</CardTitle>
-        </CardHeader>
-
-        <AuthForm type="signUp" />
-      </Card>
-    </div>
+    <AuthShell title="Create your account" subtitle="Free, private notes with AI search and chat">
+      <AuthForm type="signUp" />
+    </AuthShell>
   );
 }
-
-export default SignUpPage;

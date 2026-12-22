@@ -9,7 +9,7 @@ import "@/app/styles/globals.css";
 
 export const metadata: Metadata = {
   title: "AI Notes App",
-  description: "AI-powered note-taking application",
+  description: "Notes, documents and an AI assistant that answers from them.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -20,9 +20,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <NoteProvider>
             <SidebarProvider>
               <AppSidebar />
-              <main className="flex w-full flex-col">
+              <main className="flex min-h-svh w-full flex-col">
                 <Header />
-                <div className="flex-1 p-4">{children}</div>
+                <div className="flex flex-1 flex-col p-4 sm:p-6">{children}</div>
               </main>
             </SidebarProvider>
             <Toaster />

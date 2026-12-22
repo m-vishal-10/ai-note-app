@@ -1,6 +1,7 @@
 import { createClient, getUser } from "@/auth/server";
 import AskAIButton from "@/components/AskAIButton";
 import HomeToast from "@/components/HomeToast";
+import Landing from "@/components/Landing";
 import NewNoteButton from "@/components/NewNoteButton";
 import NoteAITools from "@/components/NoteAITools";
 import NoteTextInput from "@/components/NoteTextInput";
@@ -63,6 +64,15 @@ export default async function HomePage({ searchParams }: Props) {
     } catch (error) {
       console.error("Failed to fetch note:", error);
     }
+  }
+
+  if (!user) {
+    return (
+      <>
+        <Landing />
+        <HomeToast />
+      </>
+    );
   }
 
   // Render JSX safely after all redirects
