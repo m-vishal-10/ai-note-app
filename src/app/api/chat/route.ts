@@ -99,7 +99,8 @@ export async function POST(request: Request) {
         } catch (e) {
           console.error("chat stream error:", e);
           const status = (e as { status?: number }).status;
-          const msg = status === 429 ? "The AI provider is busy or over quota. Please try again shortly."
+          const msg = status === 402 ? "The free AI service allows about one request every 45 seconds. Please try again in a minute."
+            : status === 429 ? "The AI provider is busy or over quota. Please try again shortly."
             : status === 401 ? "AI provider is not configured correctly."
             : "The AI response failed. Please try again.";
           if (answer) {

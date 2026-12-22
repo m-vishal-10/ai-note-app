@@ -19,7 +19,14 @@ import { config } from "@/lib/config";
 const GATEWAY_URL = "https://ai-gateway.vercel.sh/v1";
 const POLLINATIONS_URL = "https://text.pollinations.ai/v1";
 
-type Provider = { name: string; client: OpenAI; model: string; canStream: boolean };
+type Provider = {
+  name: string;
+  client: OpenAI;
+  model: string;
+  canStream: boolean;
+  maxPromptChars?: number; // provider-side prompt size cap
+  maxOutputTokens?: number;
+};
 
 export type ChatParams = {
   messages: ChatCompletionMessageParam[];
@@ -72,10 +79,36 @@ async function providers(): Promise<Provider[]> {
       }),
       model: config.fallbackChatModel,
       canStream: false,
+      maxPromptChars: 15_000, // Pollinations rejects prompts over ~16k chars
+      maxOutputTokens: 1500,
     });
   }
   return list;
 }
+
+/**
+ * Shrinks the conversation to fit a provider's prompt cap: drops the oldest
+ * history first, then trims the system prompt (retrieved sources) from the end.
+ * The latest user message is always kept.
+ */
+function fitMessages(messages: ChatCompletionMessageParam[], maxChars?: number): ChatCompletionMessageParam[] {
+  if (!maxChars) return messages;
+  const size = (m: ChatCompletionMessageParam) => (typeof m.content === "string" ? m.content.length : 0);
+  const total = (ms: ChatCompletionMessageParam[]) => ms.reduce((n, m) => n + size(m), 0);
+  const system: ChatCompletionMessageParam | null = messages[0]?.role === "system" ? messages[0] : null;
+  const last = messages[messages.length - 1];
+  let history = messages.slice(system ? 1 : 0, -1);
+  while (history.length && total([...(system ? [system] : []), ...history, last]) > maxChars) history = history.slice(1);
+  let sys: ChatCompletionMessageParam | null = system;
+  const overflow = total([...(sys ? [sys] : []), ...history, last]) - maxChars;
+  if (sys && overflow > 0 && typeof sys.content === "string") {
+    sys = { ...sys, content: sys.content.slice(0, Math.max(500, sys.content.length - overflow)) } as ChatCompletionMessageParam;
+  }
+  return [...(sys ? [sys] : []), ...history, last];
+}
+
+const outputCap = (p: Provider, requested?: number) =>
+  Math.min(requested ?? config.maxOutputTokens, p.maxOutputTokens ?? Infinity);
 
 /** Errors worth trying the next provider for (auth/quota/outage), not bad input. */
 function shouldFallBack(e: unknown) {
@@ -105,9 +138,9 @@ export async function chatCompletion(params: ChatParams): Promise<{ text: string
   return withFallback(async (p) => {
     const res = await p.client.chat.completions.create({
       model: p.model,
-      messages: params.messages,
+      messages: fitMessages(params.messages, p.maxPromptChars),
       temperature: params.temperature,
-      max_tokens: params.maxTokens ?? config.maxOutputTokens,
+      max_tokens: outputCap(p, params.maxTokens),
     });
     const text = res.choices[0]?.message?.content ?? "";
     if (!text.trim()) throw Object.assign(new Error("Empty completion"), { status: 502 });
@@ -126,9 +159,9 @@ export async function chatStream(params: ChatParams, signal?: AbortSignal): Prom
   return withFallback(async (p): Promise<AsyncIterable<StreamPart>> => {
     const base = {
       model: p.model,
-      messages: params.messages,
+      messages: fitMessages(params.messages, p.maxPromptChars),
       temperature: params.temperature,
-      max_tokens: params.maxTokens ?? config.maxOutputTokens,
+      max_tokens: outputCap(p, params.maxTokens),
     };
     if (!p.canStream) {
       const res = await p.client.chat.completions.create({ ...base, stream: false }, { signal });

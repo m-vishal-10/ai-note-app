@@ -18,6 +18,9 @@ export async function requireUser(): Promise<{ supabase: SupabaseClient; user: U
 export function errorResponse(e: unknown) {
   if (e instanceof ApiError) return NextResponse.json({ error: e.message }, { status: e.status });
   const status = (e as { status?: number })?.status;
+  if (status === 402) {
+    return NextResponse.json({ error: "The free AI service allows about one request every 45 seconds. Please try again in a minute." }, { status: 503 });
+  }
   if (status === 429) {
     return NextResponse.json({ error: "The AI provider is busy or over quota. Please try again shortly." }, { status: 503 });
   }
