@@ -67,8 +67,10 @@ function AuthForm({ type }: Props) {
           <Input
             id="password"
             name="password"
-            placeholder="Enter your password"
+            placeholder={isLoginForm ? "Enter your password" : "At least 6 characters"}
             type="password"
+            minLength={isLoginForm ? undefined : 6}
+            autoComplete={isLoginForm ? "current-password" : "new-password"}
             required
             disabled={isPending}
           />
